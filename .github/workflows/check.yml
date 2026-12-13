@@ -1,11 +1,20 @@
 name: checks
+# Runs only when asked, to save GitHub Actions minutes (Dec 2026):
+# Actions tab > Run workflow, `gh workflow run check.yml`,
+# or add the `run-ci` label to a pull request.
 on:
-  push:
-    branches: [main]
+  workflow_dispatch:
   pull_request:
+    types: [labeled]
+
+concurrency:
+  # Keyed by label so adding an unrelated label can't cancel a running check.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event.label.name || 'manual' }}
+  cancel-in-progress: true
 
 jobs:
   hook-suite:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-ci'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,6 +28,7 @@ jobs:
         run: python3 tests/test_action_check.py
 
   ai-commit-standard:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'run-ci'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
