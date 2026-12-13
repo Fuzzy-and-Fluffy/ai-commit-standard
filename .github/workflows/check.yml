@@ -37,4 +37,6 @@ jobs:
       - name: Validate commit messages (dogfood)
         uses: ./
         with:
+          # A manual run has no push or pull_request range, so check the latest commit.
+          range: ${{ github.event_name == 'workflow_dispatch' && format('{0}^1..{0}', github.sha) || '' }}
           forbid-wip: 'true'
